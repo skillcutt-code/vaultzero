@@ -1,0 +1,11 @@
+{
+  "name": "vaultzero-web3-suite",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-Vault Multi-Chain Testnet Faucet Router, ERC-20 Approval Revoker, 0x/LI.FI Dust Sweeper & Atomic CSV Multisender",
+  "scripts": {
+    "build": "python3 scripts/build_programmatic_pages.py",
+    "health-check": "python3 scripts/health_check_rpcs.py",
+    "serve": "npx serve dist"
+  }
+}

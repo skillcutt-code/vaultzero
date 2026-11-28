@@ -1,0 +1,34 @@
+name: Weekly Faucet RPC Health Audit & Static Rebuild
+
+on:
+  schedule:
+    - cron: '0 4 * * 0' # Every Sunday at 04:00 UTC
+  workflow_dispatch:
+
+jobs:
+  audit-and-rebuild:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run RPC & Faucet Health Check
+        run: python3 scripts/health_check_rpcs.py
+
+      - name: Rebuild Programmatic SEO Pages (/dist)
+        run: python3 scripts/build_programmatic_pages.py
+
+      - name: Commit updated status & dist pages
+        run: |
+          git config user.name "vaultzero-bot"
+          git config user.email "bot@vaultzero.local"
+          git add data/chains_and_faucets.json dist/
+          git diff --staged --quiet || git commit -m "chore(auto): weekly faucet RPC audit and programmatic SEO rebuild"
+          git push

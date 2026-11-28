@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bulk Send USDT on Arbitrum One — Atomic CSV Token Multisender</title>
+  <meta name="description" content="Batch-transfer USDT on Arbitrum One (Chain ID 42161) in 1 atomic transaction using VaultZeroDisperse.sol.">
+  <link rel="canonical" href="https://vaultzero-83y.pages.dev/multisender/arbitrum-bulk-send-usdt.html">
+  <meta property="og:title" content="Bulk Send USDT on Arbitrum One — Atomic CSV Token Multisender">
+  <meta property="og:description" content="Batch-transfer USDT on Arbitrum One (Chain ID 42161) in 1 atomic transaction using VaultZeroDisperse.sol.">
+  <meta property="og:url" content="https://vaultzero-83y.pages.dev/multisender/arbitrum-bulk-send-usdt.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "VaultZero Web3 Utility Suite", "applicationCategory": "DeveloperApplication", "operatingSystem": "Web", "url": "https://vaultzero-83y.pages.dev/", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0B0F17;
+      color: #F8FAFC;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+    }
+    .tab-active {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34D399;
+      border-color: #10B981;
+    }
+  </style>
+  <script>
+    window.__VZ_CONFIG__ = {"project_name": "VaultZero", "site_url": "https://vaultzero-83y.pages.dev", "fee_collector_address": "0x71C89A4B2E1D5F09C82734A91B6E22D8A9104F9A", "swap_fee_bps": 25, "lifi_integrator": "vaultzero", "multisend_fee_eth": "0.0003", "multisend_fee_usd": 0.9, "ledger_affiliate_id": "VAULTZERO_AFFILIATE", "disperse_contracts": {"base_mainnet": "0x0000000000000000000000000000000000000000", "arbitrum_one": "0x0000000000000000000000000000000000000000", "optimism_mainnet": "0x0000000000000000000000000000000000000000", "polygon_pos": "0x0000000000000000000000000000000000000000", "ethereum_mainnet": "0x0000000000000000000000000000000000000000", "bnb_chain": "0x0000000000000000000000000000000000000000", "scroll_mainnet": "0x0000000000000000000000000000000000000000", "linea_mainnet": "0x0000000000000000000000000000000000000000", "zksync_era": "0x0000000000000000000000000000000000000000", "unichain_mainnet": "0x0000000000000000000000000000000000000000", "mantle_mainnet": "0x0000000000000000000000000000000000000000", "ethereum_sepolia": "0x0000000000000000000000000000000000000000"}};
+    window.__VZ_DATASET__ = {"last_verified": "2026-11-28", "faucets": [{"id": "alchemy-sepolia", "slug": "ethereum-sepolia-testnet-faucet", "name": "Alchemy Ethereum Sepolia Faucet", "chain_name": "Ethereum Sepolia", "chain_id": 11155111, "hex_chain_id": "0xaa36a7", "drip_amount": "0.10 Sepolia ETH", "cooldown_hours": 24, "min_mainnet_eth": 0.001, "gate_type": "Mainnet Balance Check (0.001 ETH)", "rpc_url": "https://ethereum-sepolia-rpc.publicnode.com", "explorer_url": "https://sepolia.etherscan.io", "faucet_url": "https://www.alchemy.com/faucets/ethereum-sepolia", "status": "ONLINE", "use_case": "Primary Ethereum application & smart-contract deployment testnet"}, {"id": "alchemy-base-sepolia", "slug": "base-sepolia-testnet-faucet", "name": "Alchemy Base Sepolia L2 Faucet", "chain_name": "Base Sepolia", "chain_id": 84532, "hex_chain_id": "0x14a34", "drip_amount": "0.10 Base Sepolia ETH", "cooldown_hours": 24, "min_mainnet_eth": 0.001, "gate_type": "Mainnet Balance Check (0.001 ETH)", "rpc_url": "https://sepolia.base.org", "explorer_url": "https://sepolia.basescan.org", "faucet_url": "https://www.alchemy.com/faucets/base-sepolia", "status": "ONLINE", "use_case": "Coinbase Base Layer-2 smart contract and OP-Stack testing"}, {"id": "alchemy-arbitrum-sepolia", "slug": "arbitrum-sepolia-testnet-faucet", "name": "Alchemy Arbitrum Sepolia L2 Faucet", "chain_name": "Arbitrum Sepolia", "chain_id": 421614, "hex_chain_id": "0x66eee", "drip_amount": "0.10 Arbitrum Sepolia ETH", "cooldown_hours": 24, "min_mainnet_eth": 0.001, "gate_type": "Mainnet Balance Check (0.001 ETH)", "rpc_url": "https://sepolia-rollup.arbitrum.io/rpc", "explorer_url": "https://sepolia.arbiscan.io", "faucet_url": "https://www.alchemy.com/faucets/arbitrum-sepolia", "status": "ONLINE", "use_case": "Arbitrum Nitro Rollup & Stylus smart contract testing"}, {"id": "optimism-sepolia-faucet", "slug": "optimism-sepolia-testnet-faucet", "name": "Optimism Superchain Sepolia Faucet", "chain_name": "OP Sepolia", "chain_id": 11155420, "hex_chain_id": "0xaa37dc", "drip_amount": "0.05 OP Sepolia ETH", "cooldown_hours": 24, "min_mainnet_eth": 0.0, "gate_type": "GitHub / On-Chain Identity (0.00 Mainnet ETH Required)", "rpc_url": "https://sepolia.optimism.io", "explorer_url": "https://sepolia-optimism.etherscan.io", "faucet_url": "https://console.optimism.io/faucet", "status": "ONLINE", "use_case": "OP Stack Superchain contracts, cross-L2 messaging, and Base/Mode testing"}, {"id": "quicknode-multichain", "slug": "quicknode-multi-chain-testnet-faucet", "name": "QuickNode Multi-Chain Testnet Faucet", "chain_name": "Sepolia / Base / Optimism / Monad", "chain_id": 11155111, "hex_chain_id": "0xaa36a7", "drip_amount": "0.05 Testnet ETH", "cooldown_hours": 12, "min_mainnet_eth": 0.001, "gate_type": "Mainnet Balance Check (0.001 ETH \u00b7 Independent 12h per chain)", "rpc_url": "https://ethereum-sepolia-rpc.publicnode.com", "explorer_url": "https://sepolia.etherscan.io", "faucet_url": "https://faucet.quicknode.com/ethereum/sepolia", "status": "ONLINE", "use_case": "Fast 12-hour reset multi-network developer testing across EVM & L2s"}, {"id": "pk910-sepolia-pow", "slug": "pk910-pow-sepolia-faucet-no-minimum-eth", "name": "pk910 Proof-of-Work Sepolia Faucet", "chain_name": "Ethereum Sepolia", "chain_id": 11155111, "hex_chain_id": "0xaa36a7", "drip_amount": "Up to 0.50 Sepolia ETH", "cooldown_hours": 2, "min_mainnet_eth": 0.0, "gate_type": "Browser Proof-of-Work Session (0.00 ETH Gate \u00b7 Fresh Wallets Eligible)", "rpc_url": "https://ethereum-sepolia-rpc.publicnode.com", "explorer_url": "https://sepolia.etherscan.io", "faucet_url": "https://sepolia-faucet.pk910.de/", "status": "ONLINE", "use_case": "Best faucet for brand-new developer wallets with 0.00 Mainnet ETH"}, {"id": "hoodi-validator-faucet", "slug": "hoodi-ethereum-staking-testnet-faucet", "name": "Hoodi Ethereum Staking & Validator Faucet", "chain_name": "Ethereum Hoodi Testnet", "chain_id": 560048, "hex_chain_id": "0x88bb0", "drip_amount": "1.00 Hoodi ETH", "cooldown_hours": 24, "min_mainnet_eth": 0.0, "gate_type": "Browser PoW / GitHub Passport (Replaced Holesky Post-Fusaka)", "rpc_url": "https://rpc.hoodi.ethpandaops.io", "explorer_url": "https://hoodi.etherscan.io", "faucet_url": "https://hoodi.ethpandaops.io/", "status": "ONLINE", "use_case": "Validator & staking testnet that replaced Holesky after the Fusaka upgrade"}, {"id": "ephemery-reset-faucet", "slug": "ephemery-28-day-reset-testnet-faucet", "name": "Ephemery 28-Day Reset Testnet Faucet", "chain_name": "Ephemery Testnet", "chain_id": 39438166, "hex_chain_id": "0x259c756", "drip_amount": "0.50 Ephemery ETH", "cooldown_hours": 12, "min_mainnet_eth": 0.0, "gate_type": "Open / PoW (0.00 Mainnet ETH Required)", "rpc_url": "https://rpc.ephemery.dev", "explorer_url": "https://explorer.ephemery.dev", "faucet_url": "https://ephemery.pk910.de/", "status": "ONLINE", "use_case": "Clean-slate throwaway testnet that automatically resets every 28 days"}, {"id": "thirdweb-universal-faucet", "slug": "thirdweb-universal-evm-chainlist-faucet", "name": "thirdweb 500+ EVM Universal Faucet", "chain_name": "Sepolia / Base / Linea / Scroll / Polygon Amoy", "chain_id": 84532, "hex_chain_id": "0x14a34", "drip_amount": "0.01 Testnet ETH", "cooldown_hours": 24, "min_mainnet_eth": 0.0, "gate_type": "Wallet Connection Gate (0.00 Mainnet ETH Required)", "rpc_url": "https://sepolia.base.org", "explorer_url": "https://sepolia.basescan.org", "faucet_url": "https://thirdweb.com/chainlist", "status": "ONLINE", "use_case": "Long-tail coverage across 500+ EVM testnets in a single interface"}, {"id": "polygon-amoy-faucet", "slug": "polygon-amoy-testnet-pol-faucet", "name": "Polygon Amoy Testnet POL Faucet", "chain_name": "Polygon Amoy", "chain_id": 80002, "hex_chain_id": "0x13882", "drip_amount": "0.20 Amoy POL", "cooldown_hours": 24, "min_mainnet_eth": 0.0, "gate_type": "Discord / Alchemy Verification (0.00 ETH Gate)", "rpc_url": "https://polygon-amoy-bor-rpc.publicnode.com", "explorer_url": "https://amoy.polygonscan.com", "faucet_url": "https://faucet.polygon.technology/", "status": "ONLINE", "use_case": "Official Polygon PoS testnet replacing deprecated Mumbai"}], "mainnet_chains": [{"slug": "base", "key": "base_mainnet", "name": "Base Mainnet", "chain_id": 8453, "hex_chain_id": "0x2105", "rpc_url": "https://mainnet.base.org", "explorer_url": "https://basescan.org", "native_token": "ETH", "tokens": ["USDC", "ETH", "DEGEN", "cbBTC", "AERO"], "token_addresses": {"USDC": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "DEGEN": "0x4ed4E862860beD51a9570b96d89aF5E1B0Efefed", "cbBTC": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf", "AERO": "0x940181a94A35A4569E4529A3CDfB74e38FD98631"}}, {"slug": "arbitrum", "key": "arbitrum_one", "name": "Arbitrum One", "chain_id": 42161, "hex_chain_id": "0xa4b1", "rpc_url": "https://arb1.arbitrum.io/rpc", "explorer_url": "https://arbiscan.io", "native_token": "ETH", "tokens": ["USDC", "USDT", "ETH", "ARB", "WBTC"], "token_addresses": {"USDC": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", "USDT": "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9", "ARB": "0x912CE59144191C1204E64559FE8253a0e49E6548", "WBTC": "0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f"}}, {"slug": "optimism", "key": "optimism_mainnet", "name": "Optimism Mainnet", "chain_id": 10, "hex_chain_id": "0xa", "rpc_url": "https://mainnet.optimism.io", "explorer_url": "https://optimistic.etherscan.io", "native_token": "ETH", "tokens": ["USDC", "USDT", "ETH", "OP", "WETH"], "token_addresses": {"USDC": "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85", "USDT": "0x94b008aA00579c1307B0EF2c499aD98a8ce58e58", "OP": "0x4200000000000000000000000000000000000042", "WETH": "0x4200000000000000000000000000000000000006"}}, {"slug": "polygon", "key": "polygon_pos", "name": "Polygon PoS", "chain_id": 137, "hex_chain_id": "0x89", "rpc_url": "https://polygon-rpc.com", "explorer_url": "https://polygonscan.com", "native_token": "POL", "tokens": ["USDC", "USDT", "POL", "WETH", "DAI"], "token_addresses": {"USDC": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359", "USDT": "0xc2132D05D31c914a87C6611C10748AEb04B58e8F", "WETH": "0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619", "DAI": "0x8f3Cf7ad23Cd3CaDbD9735AFf958023239c6A063"}}, {"slug": "ethereum", "key": "ethereum_mainnet", "name": "Ethereum Mainnet", "chain_id": 1, "hex_chain_id": "0x1", "rpc_url": "https://eth.llamarpc.com", "explorer_url": "https://etherscan.io", "native_token": "ETH", "tokens": ["USDC", "USDT", "ETH", "WBTC", "DAI"], "token_addresses": {"USDC": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", "USDT": "0xdAC17F958D2ee523a2206206994597C13D831ec7", "WBTC": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599", "DAI": "0x6B175474E89094C44Da98b954EedeAC495271d0F"}}, {"slug": "bnb", "key": "bnb_chain", "name": "BNB Smart Chain", "chain_id": 56, "hex_chain_id": "0x38", "rpc_url": "https://bsc-dataseed.binance.org", "explorer_url": "https://bscscan.com", "native_token": "BNB", "tokens": ["USDT", "USDC", "BNB", "ETH", "CAKE"], "token_addresses": {"USDT": "0x55d398326f99059fF775485246999027B3197955", "USDC": "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", "ETH": "0x2170Ed0880ac9A755fd29B2688956BD959F933F8", "CAKE": "0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82"}}, {"slug": "scroll", "key": "scroll_mainnet", "name": "Scroll Mainnet", "chain_id": 534352, "hex_chain_id": "0x82750", "rpc_url": "https://rpc.scroll.io", "explorer_url": "https://scrollscan.com", "native_token": "ETH", "tokens": ["USDC", "USDT", "ETH", "WETH"], "token_addresses": {"USDC": "0x06eFdBFf2a14a7c8E15944D1F4A48F9F95F663A4", "USDT": "0xf55BEC9cafDbE8730f096Aa55dad6D22d44099Df", "WETH": "0x5300000000000000000000000000000000000004"}}, {"slug": "linea", "key": "linea_mainnet", "name": "Linea Mainnet", "chain_id": 59144, "hex_chain_id": "0xe708", "rpc_url": "https://rpc.linea.build", "explorer_url": "https://lineascan.build", "native_token": "ETH", "tokens": ["USDC", "USDT", "ETH", "WETH"], "token_addresses": {"USDC": "0x176211869cA2b568f2A7D4EE941E073a821EE1ff", "USDT": "0xA219439258ca9da29E9Cc4cE5596924745e12B93", "WETH": "0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f"}}, {"slug": "zksync", "key": "zksync_era", "name": "zkSync Era", "chain_id": 324, "hex_chain_id": "0x144", "rpc_url": "https://mainnet.era.zksync.io", "explorer_url": "https://explorer.zksync.io", "native_token": "ETH", "tokens": ["USDC", "USDT", "ETH", "ZK"], "token_addresses": {"USDC": "0x1d17CBcF0D6D143135aE902365D2E5e2A16538D4", "USDT": "0x493257fD37EDB34451f62EDf8D2a0C418852bA4C", "ZK": "0x5A7d6b2F92C77FAD6CCaBd7EE0624E64907Eaf3E"}}, {"slug": "unichain", "key": "unichain_mainnet", "name": "Unichain Mainnet", "chain_id": 130, "hex_chain_id": "0x82", "rpc_url": "https://mainnet.unichain.org", "explorer_url": "https://uniscan.xyz", "native_token": "ETH", "tokens": ["USDC", "ETH", "UNI", "WETH"], "token_addresses": {"USDC": "0x078D782b760474a361dDA0AF3839290b0EF57AD6", "WETH": "0x4200000000000000000000000000000000000006"}}, {"slug": "mantle", "key": "mantle_mainnet", "name": "Mantle Network", "chain_id": 5000, "hex_chain_id": "0x1388", "rpc_url": "https://rpc.mantle.xyz", "explorer_url": "https://mantlescan.xyz", "native_token": "MNT", "tokens": ["USDC", "USDT", "MNT", "WETH"], "token_addresses": {"USDC": "0x09Bc4E0D864854c6aFB6eB9A9cdF58aC190D0dF9", "USDT": "0x201EBa5CC46D216Ce6DC03F6a759e8E766e956aE", "WETH": "0xdEAddEaDdeadDEadDEADDEAddEADDEAddead1111"}}]};
+  </script>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP STATUS BAR -->
+  <div class="bg-slate-900/90 border-b border-slate-800 px-4 py-2 text-xs">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-4">
+        <span class="flex items-center gap-1.5 text-emerald-400 font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Ethereum L1 Gas: <span id="top-l1-gas" class="mono">Checking RPC...</span>
+        </span>
+        <span class="text-slate-400 hidden sm:inline">Architecture: <span class="mono text-slate-200">100% Non-Custodial</span></span>
+        <span class="text-slate-400 hidden md:inline">LI.FI / Swap Integrator Fee: <span class="mono text-amber-400" id="top-bps-label">0.25% (25 bps)</span></span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-slate-400">Fee Collector: <span id="top-collector-badge" class="mono text-emerald-300">0x71C8...4F9A</span></span>
+        <span id="top-wallet-mode" class="bg-slate-800 border border-slate-700 text-slate-300 px-2.5 py-0.5 rounded-full mono font-medium">
+          Read-Only Mode
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN HEADER & WALLET SCANNER BAR -->
+  <header class="border-b border-slate-800/80 bg-slate-950/60 sticky top-0 z-30 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-center justify-between">
+        <a href="/index.html" class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-lg mono">
+            V0
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-lg tracking-tight text-white">VaultZero</span>
+              <span class="text-[11px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-medium">Zero-Vault Web3 Suite</span>
+            </div>
+            <p class="text-xs text-slate-400">Live Faucet Router · ERC-20 Revoker · LI.FI Gas Refuel · Atomic Multisender</p>
+          </div>
+        </a>
+        <button id="btn-connect-mobile" type="button" class="lg:hidden px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+          Connect Wallet
+        </button>
+      </div>
+
+      <!-- PUBLIC ADDRESS SCANNER -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 max-w-2xl">
+        <div class="relative flex-1">
+          <input id="input-wallet-address" type="text" placeholder="Paste any 0x wallet address for live RPC scan..." class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-lg pl-3 pr-24 py-2 text-xs mono text-slate-100 outline-none transition">
+          <button id="btn-scan-address" type="button" class="absolute right-1.5 top-1.5 bottom-1.5 px-3 rounded bg-slate-800 hover:bg-slate-700 text-emerald-400 text-xs font-medium transition">
+            Scan RPC
+          </button>
+        </div>
+        <button id="btn-connect-desktop" type="button" class="hidden lg:inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold whitespace-nowrap transition">
+          <span id="connect-btn-label">Connect MetaMask</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- NAVIGATION TABS -->
+    <div class="max-w-7xl mx-auto px-4 pb-3 flex items-center gap-2 overflow-x-auto">
+      <button type="button" data-tab="faucets" class="nav-tab tab-active px-3.5 py-1.5 rounded-lg border border-slate-700/80 text-xs font-medium whitespace-nowrap transition">
+        1. Testnet Faucet Router (<span id="nav-faucet-count">10</span>)
+      </button>
+      <button type="button" data-tab="approvals" class="nav-tab px-3.5 py-1.5 rounded-lg border border-slate-800 text-slate-300 hover:text-white text-xs font-medium whitespace-nowrap transition">
+        2. Approval Risk Revoker (<span id="nav-risk-count" class="text-rose-400 font-semibold">0</span>)
+      </button>
+      <button type="button" data-tab="sweeper" class="nav-tab px-3.5 py-1.5 rounded-lg border border-slate-800 text-slate-300 hover:text-white text-xs font-medium whitespace-nowrap transition">
+        3. Swap &amp; Gas Refuel (0.25% Fee)
+      </button>
+      <button type="button" data-tab="multisender" class="nav-tab px-3.5 py-1.5 rounded-lg border border-slate-800 text-slate-300 hover:text-white text-xs font-medium whitespace-nowrap transition">
+        4. Token Multisender CSV (0.0003 ETH)
+      </button>
+      <button type="button" data-tab="admin" class="nav-tab px-3.5 py-1.5 rounded-lg border border-slate-800 text-amber-300 hover:text-amber-200 text-xs font-medium whitespace-nowrap transition">
+        5. Owner Config &amp; Solidity Contract
+      </button>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 max-w-md bg-slate-900 border border-emerald-500/60 shadow-2xl rounded-xl p-4 text-xs">
+    <div class="flex items-start justify-between gap-3">
+      <div class="space-y-1">
+        <div id="toast-title" class="font-semibold text-emerald-400">Status</div>
+        <p id="toast-body" class="text-slate-300 leading-relaxed break-words"></p>
+        <a id="toast-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-block text-emerald-400 underline font-medium">View on Explorer ↗</a>
+      </div>
+      <button id="btn-close-toast" type="button" class="text-slate-400 hover:text-white font-bold">✕</button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT WORKSPACE -->
+  <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
+
+    <!-- WALLET OVERVIEW & LEDGER AFFILIATE BANNER -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-8 glass-panel rounded-xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div>
+          <div class="text-xs text-slate-400">Mainnet ETH Balance</div>
+          <div id="stat-eth-balance" class="text-lg font-bold mono text-white mt-0.5">— ETH</div>
+          <div id="stat-faucet-gate" class="text-[11px] text-slate-400 mt-0.5">Scan address or connect wallet</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-400">Eligible Testnet Faucets</div>
+          <div id="stat-eligible-faucets" class="text-lg font-bold mono text-emerald-400 mt-0.5">—</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Sepolia, Hoodi, Base, Amoy</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-400">Active Risky Allowances</div>
+          <div id="stat-risk-count" class="text-lg font-bold mono text-rose-400 mt-0.5">0 found</div>
+          <div id="stat-risk-sub" class="text-[11px] text-slate-400 mt-0.5">Click "Scan Allowances"</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-400">Disperse Contract Status</div>
+          <div id="stat-disperse-status" class="text-sm font-bold mono text-amber-400 mt-1">Checking config</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">See Tab 5 to deploy</div>
+        </div>
+      </div>
+
+      <!-- LEDGER HARDWARE WALLET AFFILIATE SLOT (DISCLOSED PARTNER LINK) -->
+      <div class="lg:col-span-4 glass-panel rounded-xl p-4 border-amber-500/30 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-wider font-semibold text-amber-400">Hardware Security · Affiliate Link</span>
+            <span class="text-[11px] mono text-slate-400">Official Store</span>
+          </div>
+          <h3 class="text-sm font-semibold text-white mt-1">Isolate Mainnet Assets on a Ledger Hardware Signer</h3>
+          <p class="text-xs text-slate-300 mt-1">Never sign testnet or unfamiliar airdrop transactions from a hot browser wallet holding mainnet funds.</p>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <a id="link-ledger-affiliate" href="https://shop.ledger.com/?r=VAULTZERO_AFFILIATE" target="_blank" rel="noopener noreferrer sponsored" class="text-xs font-semibold text-amber-300 hover:text-amber-200 underline">
+            Shop Ledger Hardware Wallets →
+          </a>
+          <span class="text-[10px] text-slate-500">Partner disclosure</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: ZERO-VAULT MULTI-CHAIN TESTNET FAUCET ROUTER -->
+    <section id="view-faucets" class="space-y-4">
+      <div class="glass-panel rounded-xl p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+          <div>
+            <h2 class="text-base font-bold text-white">Multi-Chain Testnet Faucet Eligibility Router &amp; Cooldown Tracker</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Checks live Ethereum Mainnet ETH balance via public RPC against 0.001 ETH faucet anti-bot gates, adds verified testnet RPCs to MetaMask in 1 click, and tracks claim cooldowns locally in your browser.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" data-faucet-filter="all" class="faucet-filter-btn px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-medium">All Faucets</button>
+            <button type="button" data-faucet-filter="nogate" class="faucet-filter-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium">0.00 ETH Gate (Empty Wallets)</button>
+            <button type="button" data-faucet-filter="l2" class="faucet-filter-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium">L2s &amp; Multi-Chain</button>
+          </div>
+        </div>
+
+        <!-- LOW MAINNET ETH WARNING BANNER -->
+        <div id="faucet-low-eth-warning" class="hidden mt-4 p-3.5 rounded-lg bg-amber-950/60 border border-amber-600/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs text-amber-200">
+            <strong>Mainnet Balance Alert:</strong> Scanned wallet holds <span id="warn-eth-val" class="mono font-bold">0.0000 ETH</span>. Faucets requiring <span class="mono">0.001 Mainnet ETH</span> will reject it. Use the <span class="mono">0.00 ETH Gate</span> faucets below or bridge gas via the Swap &amp; Gas Refuel tab.
+          </div>
+          <button id="btn-jump-gas-refuel" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs whitespace-nowrap transition">
+            Bridge / Refuel Mainnet ETH →
+          </button>
+        </div>
+
+        <!-- FAUCET TABLE -->
+        <div class="overflow-x-auto mt-4">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 mono text-[11px]">
+                <th class="py-2.5 pr-3">Faucet Provider &amp; Network</th>
+                <th class="py-2.5 px-3">Drip Amount</th>
+                <th class="py-2.5 px-3">Reset Cooldown</th>
+                <th class="py-2.5 px-3">Mainnet Gate</th>
+                <th class="py-2.5 px-3">Eligibility</th>
+                <th class="py-2.5 pl-3 text-right">Actions &amp; Cooldown Timer</th>
+              </tr>
+            </thead>
+            <tbody id="faucet-table-body" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LIVE ERC-20 TOKEN APPROVAL SCANNER & REVOKER -->
+    <section id="view-approvals" class="hidden space-y-4">
+      <div class="glass-panel rounded-xl p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+          <div>
+            <h2 class="text-base font-bold text-white">Live ERC-20 Allowance Scanner &amp; On-Chain <span class="mono">approve(0)</span> Revoker</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Reads live on-chain <span class="mono">allowance(owner, spender)</span> directly via public EVM RPCs. Revocations execute directly against the token contract via MetaMask (<span class="text-emerald-400 font-medium">$0 VaultZero fee</span> — you pay only standard network gas).</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="select-approval-chain" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
+              <option value="8453">Base Mainnet (8453)</option>
+              <option value="42161">Arbitrum One (42161)</option>
+              <option value="10">Optimism (10)</option>
+              <option value="137">Polygon PoS (137)</option>
+              <option value="1">Ethereum Mainnet (1)</option>
+            </select>
+            <button id="btn-scan-allowances" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+              Scan Live RPC Allowances
+            </button>
+          </div>
+        </div>
+
+        <!-- CUSTOM TOKEN + SPENDER CHECKER -->
+        <div class="p-4 rounded-lg bg-slate-900/70 border border-slate-800 grid grid-cols-1 md:grid-cols-12 gap-3 items-end text-xs">
+          <div class="md:col-span-5">
+            <label for="input-custom-token" class="block text-slate-400 mb-1">Custom ERC-20 Token Contract (`0x...`)</label>
+            <input id="input-custom-token" type="text" placeholder="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 mono text-slate-100 outline-none">
+          </div>
+          <div class="md:col-span-5">
+            <label for="input-custom-spender" class="block text-slate-400 mb-1">Spender Contract Address (`0x...`)</label>
+            <input id="input-custom-spender" type="text" placeholder="0x000000000022D473030F116dDEE9F6B43aC78BA3" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 mono text-slate-100 outline-none">
+          </div>
+          <div class="md:col-span-2">
+            <button id="btn-check-custom-allowance" type="button" class="w-full py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-semibold transition">
+              Check &amp; Add
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 mono text-[11px]">
+                <th class="py-2.5 pr-3">Chain &amp; Token</th>
+                <th class="py-2.5 px-3">Spender Contract</th>
+                <th class="py-2.5 px-3">Live On-Chain Allowance</th>
+                <th class="py-2.5 px-3">Risk Level</th>
+                <th class="py-2.5 pl-3 text-right">On-Chain Action</th>
+              </tr>
+            </thead>
+            <tbody id="approvals-table-body" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LIVE SWAP & CROSS-CHAIN GAS REFUEL (LI.FI PUBLIC API · 0.25% FEE) -->
+    <section id="view-sweeper" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 glass-panel rounded-xl p-5 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div>
+              <h2 class="text-base font-bold text-white">Live Token Swap &amp; Cross-Chain Gas Refuel (LI.FI Router)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Fetches live smart-order routing quotes from <span class="mono">li.quest/v1/quote</span> and executes directly through your connected wallet.</p>
+            </div>
+            <span class="text-xs mono px-2.5 py-1 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/50">0.25% Integrator Fee</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label for="sweep-from-chain" class="block text-slate-400 mb-1">Source Network</label>
+              <select id="sweep-from-chain" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none">
+                <option value="8453">Base Mainnet (8453)</option>
+                <option value="42161">Arbitrum One (42161)</option>
+                <option value="10">Optimism (10)</option>
+                <option value="137">Polygon PoS (137)</option>
+                <option value="1">Ethereum Mainnet (1)</option>
+              </select>
+            </div>
+            <div>
+              <label for="sweep-from-token" class="block text-slate-400 mb-1">Source Token</label>
+              <select id="sweep-from-token" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none">
+                <option value="USDC">USDC</option>
+                <option value="USDT">USDT</option>
+                <option value="NATIVE">Native Gas Token (ETH / POL)</option>
+              </select>
+            </div>
+            <div>
+              <label for="sweep-amount" class="block text-slate-400 mb-1">Amount to Swap / Bridge</label>
+              <input id="sweep-amount" type="number" step="any" min="0" value="10" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 mono text-white outline-none">
+            </div>
+            <div>
+              <label for="select-sweep-target" class="block text-slate-400 mb-1">Destination Network &amp; Asset</label>
+              <select id="select-sweep-target" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none">
+                <option value="1:0x0000000000000000000000000000000000000000">Mainnet ETH (Unlock 0.001 ETH Faucet Gate)</option>
+                <option value="8453:0x0000000000000000000000000000000000000000">Native ETH on Base Mainnet</option>
+                <option value="8453:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913">USDC on Base Mainnet</option>
+                <option value="42161:0x0000000000000000000000000000000000000000">Native ETH on Arbitrum One</option>
+                <option value="137:0x0000000000000000000000000000000000000000">Native POL on Polygon PoS</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-fetch-quote" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-semibold transition">
+              Get Live LI.FI Quote
+            </button>
+            <span class="text-[11px] text-slate-400">Uses live on-chain DEX &amp; bridge liquidity (requires valid wallet address).</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 glass-panel rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-white pb-3 border-b border-slate-800">Live Route Quote Breakdown</h3>
+            <div class="mt-4 space-y-3 text-xs">
+              <div class="p-3.5 rounded-lg bg-slate-900/90 border border-slate-800 space-y-2">
+                <div class="flex justify-between">
+                  <span class="text-slate-400">Route Provider / Bridge</span>
+                  <span id="quote-provider" class="mono text-white font-medium">Not quoted yet</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-400">Estimated Output</span>
+                  <span id="quote-net-output" class="mono text-emerald-400 font-bold">—</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-400">VaultZero Integrator Fee (<span id="quote-bps-rate">0.25%</span>)</span>
+                  <span id="quote-fee-usd" class="mono text-amber-300 font-medium">Included in quote</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-400">Estimated Network Gas</span>
+                  <span id="quote-gas-usd" class="mono text-slate-300">—</span>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-lg bg-slate-900/50 border border-slate-800/80 text-[11px] text-slate-400 mono space-y-1">
+                <div>Endpoint: <span class="text-slate-200">https://li.quest/v1/quote</span></div>
+                <div>Integrator: <span id="quote-integrator-name" class="text-emerald-400">vaultzero</span></div>
+                <div>Fee Recipient: <span id="quote-recipient-addr" class="text-emerald-400">0x71C8...4F9A</span></div>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-execute-sweep" type="button" class="mt-5 w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition shadow-lg">
+            Sign &amp; Execute Swap via MetaMask
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MULTI-CHAIN TOKEN MULTISENDER -->
+    <section id="view-multisender" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 glass-panel rounded-xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
+            <div>
+              <h2 class="text-base font-bold text-white">Atomic CSV Token Multisender (<span class="mono">VaultZeroDisperse.sol</span>)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Batch-distribute native gas or ERC-20 tokens in 1 atomic transaction. Flat <span class="mono text-emerald-400" id="multi-fee-label">0.0003 ETH</span> protocol fee forwarded directly to collector.</p>
+            </div>
+            <button id="btn-load-sample-csv" type="button" class="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-medium transition">
+              Load Sample CSV
+            </button>
+          </div>
+
+          <div id="multisender-contract-warning" class="hidden p-3 rounded-lg bg-amber-950/60 border border-amber-600/50 text-xs text-amber-200">
+            <strong>Contract Not Deployed on Selected Chain:</strong> Deploy <span class="mono">VaultZeroDisperse.sol</span> from Tab 5 on this network and paste its address into <span class="mono">config/owner.json</span> before executing live batches.
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label for="select-multisend-chain" class="block text-slate-400 mb-1">Network</label>
+              <select id="select-multisend-chain" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none">
+                <option value="base_mainnet">Base Mainnet (8453)</option>
+                <option value="arbitrum_one">Arbitrum One (42161)</option>
+                <option value="optimism_mainnet">Optimism (10)</option>
+                <option value="polygon_pos">Polygon PoS (137)</option>
+                <option value="ethereum_mainnet">Ethereum Mainnet (1)</option>
+                <option value="ethereum_sepolia">Ethereum Sepolia (11155111)</option>
+              </select>
+            </div>
+            <div>
+              <label for="select-multisend-token" class="block text-slate-400 mb-1">Token to Distribute</label>
+              <select id="select-multisend-token" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none">
+                <option value="NATIVE">Native Token (ETH / POL)</option>
+                <option value="USDC">USDC (6 decimals)</option>
+                <option value="USDT">USDT (6 decimals)</option>
+                <option value="CUSTOM">Custom ERC-20 Address</option>
+              </select>
+            </div>
+            <div>
+              <label for="input-multisend-decimals" class="block text-slate-400 mb-1">Token Decimals</label>
+              <input id="input-multisend-decimals" type="number" min="0" max="18" value="18" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 mono text-white outline-none">
+            </div>
+          </div>
+
+          <div id="custom-multisend-token-wrap" class="hidden text-xs">
+            <label for="input-multisend-custom-token" class="block text-slate-400 mb-1">Custom ERC-20 Contract Address (`0x...`)</label>
+            <input id="input-multisend-custom-token" type="text" placeholder="0x..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 mono text-white outline-none">
+          </div>
+
+          <div>
+            <label for="textarea-multisend-csv" class="block text-xs text-slate-400 mb-1">Recipients CSV (<span class="mono">address,amount</span> per line)</label>
+            <textarea id="textarea-multisend-csv" rows="6" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-lg p-3 text-xs mono text-slate-100 outline-none"></textarea>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 glass-panel rounded-xl p-5 flex flex-col justify-between">
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold text-white pb-3 border-b border-slate-800">Batch Summary &amp; On-Chain Receipt</h3>
+            <div class="p-3.5 rounded-lg bg-slate-900/90 border border-slate-800 space-y-2 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Valid Recipient Wallets</span>
+                <span id="multi-count" class="mono text-white font-bold">0 wallets</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Total Token Distribution</span>
+                <span id="multi-total-amount" class="mono text-emerald-400 font-bold">0</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Signatures Saved</span>
+                <span id="multi-sigs-saved" class="mono text-slate-200">1 tx</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Disperse Contract</span>
+                <span id="multi-contract-addr" class="mono text-slate-300">0x0000...0000</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Protocol Fee</span>
+                <span id="multi-protocol-fee" class="mono text-amber-400 font-semibold">0.0003 ETH</span>
+              </div>
+            </div>
+
+            <!-- VERIFICATION RECEIPT BOX -->
+            <div class="p-3.5 rounded-lg bg-emerald-950/30 border border-emerald-600/40 space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-emerald-300">Transaction Verification Receipt</span>
+                <span class="text-[11px] mono text-emerald-400">Live Explorer Link</span>
+              </div>
+              <p class="text-[11px] text-slate-300">After MetaMask confirms your batch, your real on-chain transaction hash and receipt link appear below.</p>
+              <div class="flex items-center gap-2 pt-1">
+                <input id="input-viral-url" type="text" readonly placeholder="Execute a live batch to generate real tx link..." class="flex-1 bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-[11px] mono text-emerald-300">
+                <button id="btn-copy-receipt" type="button" class="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-medium">
+                  Copy
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-execute-multisend" type="button" class="mt-5 w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition shadow-lg">
+            Sign &amp; Execute Atomic Batch
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: OWNER FEE CONFIG & HARDENED SOLIDITY CONTRACT -->
+    <section id="view-admin" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 glass-panel rounded-xl p-5 space-y-4">
+          <h2 class="text-base font-bold text-white pb-3 border-b border-slate-800">Owner Monetization &amp; Config Exporter</h2>
+          <p class="text-xs text-slate-400">Preview config changes here, then export and save to <span class="mono text-slate-200">config/owner.json</span> before running <span class="mono text-slate-200">npm run build</span>. Never enter a private key anywhere.</p>
+
+          <div class="space-y-3 text-xs">
+            <div>
+              <label for="input-owner-wallet" class="block text-slate-300 font-medium mb-1">Public Fee-Collector EVM Address (`0x...`)</label>
+              <input id="input-owner-wallet" type="text" value="0x71C89A4B2E1D5F09C82734A91B6E22D8A9104F9A" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 mono text-emerald-300 outline-none">
+            </div>
+            <div>
+              <label for="input-owner-bps" class="block text-slate-300 font-medium mb-1">LI.FI Swap Fee (Basis Points, 25 = 0.25%)</label>
+              <input id="input-owner-bps" type="number" min="5" max="100" value="25" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 mono text-white outline-none">
+            </div>
+            <div>
+              <label for="input-ledger-ref" class="block text-slate-300 font-medium mb-1">Ledger Affiliate Referral ID</label>
+              <input id="input-ledger-ref" type="text" value="VAULTZERO_AFFILIATE" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 mono text-amber-300 outline-none">
+            </div>
+            <button id="btn-save-owner-config" type="button" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition">
+              Apply Preview &amp; Copy owner.json Snippet
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 glass-panel rounded-xl p-5 space-y-3">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div>
+              <h3 class="text-sm font-bold text-white">Hardened Stateless Batcher (<span class="mono">VaultZeroDisperse.sol</span>)</h3>
+              <p class="text-xs text-slate-400">Non-reentrant, refunds excess <span class="mono">msg.value</span>, supports USDT-style non-standard ERC-20s, and holds zero funds between blocks.</p>
+            </div>
+            <button id="btn-copy-solidity" type="button" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-medium">
+              Copy Solidity
+            </button>
+          </div>
+          <pre id="code-solidity" class="bg-slate-950 border border-slate-800 rounded-lg p-3.5 text-[11px] mono text-slate-200 overflow-x-auto leading-relaxed">// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+contract VaultZeroDisperse {
+    address public immutable feeCollector;
+    uint256 public immutable protocolFeeWei;
+    uint256 private locked = 1;
+
+    error InsufficientFee();
+    error InsufficientValue();
+    error EmptyBatch();
+    error LengthMismatch();
+    error ZeroAddress();
+    error ReentrancyGuard();
+    error TransferFailed();
+
+    event BatchDispersed(address indexed sender, address indexed token, uint256 recipientCount, uint256 totalSent, uint256 feePaid);
+
+    modifier nonReentrant() {
+        if (locked != 1) revert ReentrancyGuard();
+        locked = 2;
+        _;
+        locked = 1;
+    }
+
+    constructor(address _feeCollector, uint256 _protocolFeeWei) {
+        if (_feeCollector == address(0)) revert ZeroAddress();
+        feeCollector = _feeCollector;
+        protocolFeeWei = _protocolFeeWei; // e.g. 300000000000000 (0.0003 ETH)
+    }
+
+    receive() external payable { revert TransferFailed(); }
+    fallback() external payable { revert TransferFailed(); }
+
+    function disperseETH(address[] calldata recipients, uint256[] calldata values) external payable nonReentrant {
+        uint256 count = recipients.length;
+        if (count == 0) revert EmptyBatch();
+        if (count != values.length) revert LengthMismatch();
+
+        uint256 totalSent = 0;
+        for (uint256 i = 0; i &lt; count; ++i) {
+            if (recipients[i] == address(0)) revert ZeroAddress();
+            totalSent += values[i];
+        }
+        uint256 requiredTotal = protocolFeeWei + totalSent;
+        if (msg.value &lt; requiredTotal) revert InsufficientValue();
+
+        (bool feeOk, ) = feeCollector.call{value: protocolFeeWei}("");
+        if (!feeOk) revert TransferFailed();
+
+        for (uint256 i = 0; i &lt; count; ++i) {
+            (bool ok, ) = recipients[i].call{value: values[i]}("");
+            if (!ok) revert TransferFailed();
+        }
+
+        uint256 excess = msg.value - requiredTotal;
+        if (excess &gt; 0) {
+            (bool refundOk, ) = msg.sender.call{value: excess}("");
+            if (!refundOk) revert TransferFailed();
+        }
+        emit BatchDispersed(msg.sender, address(0), count, totalSent, protocolFeeWei);
+    }
+
+    function disperseToken(address token, address[] calldata recipients, uint256[] calldata values) external payable nonReentrant {
+        if (token == address(0)) revert ZeroAddress();
+        uint256 count = recipients.length;
+        if (count == 0) revert EmptyBatch();
+        if (count != values.length) revert LengthMismatch();
+        if (msg.value &lt; protocolFeeWei) revert InsufficientFee();
+
+        if (protocolFeeWei &gt; 0) {
+            (bool feeOk, ) = feeCollector.call{value: protocolFeeWei}("");
+            if (!feeOk) revert TransferFailed();
+        }
+
+        uint256 totalSent = 0;
+        for (uint256 i = 0; i &lt; count; ++i) {
+            if (recipients[i] == address(0)) revert ZeroAddress();
+            totalSent += values[i];
+            (bool ok, bytes memory data) = token.call(abi.encodeWithSelector(0x23b872dd, msg.sender, recipients[i], values[i]));
+            if (!ok || (data.length != 0 &amp;&amp; !abi.decode(data, (bool)))) revert TransferFailed();
+        }
+
+        uint256 excess = msg.value - protocolFeeWei;
+        if (excess &gt; 0) {
+            (bool refundOk, ) = msg.sender.call{value: excess}("");
+            if (!refundOk) revert TransferFailed();
+        }
+        emit BatchDispersed(msg.sender, token, count, totalSent, protocolFeeWei);
+    }
+}</pre>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="max-w-7xl mx-auto px-4 pb-8">
+      <div class="glass-panel rounded-xl p-5 text-xs text-slate-300 space-y-3">
+        <h1 class="text-base font-bold text-white">Bulk Send USDT on Arbitrum One — Atomic CSV Multisender</h1>
+        <p>Distribute USDT to dozens or hundreds of wallets on Arbitrum One (Chain ID 42161) in a single transaction through the stateless <span class="mono">VaultZeroDisperse</span> smart contract for a flat 0.0003 ETH protocol fee.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mono text-[11px]">
+          <div class="p-3 rounded-lg bg-slate-900/70 border border-slate-800"><div class="text-slate-400">USDT Contract on Arbitrum One</div><div class="text-emerald-300 mt-0.5 break-all">0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9</div></div>
+          <div class="p-3 rounded-lg bg-slate-900/70 border border-slate-800"><div class="text-slate-400">Network RPC</div><div class="text-slate-200 mt-0.5 break-all">https://arb1.arbitrum.io/rpc</div></div>
+          <div class="p-3 rounded-lg bg-slate-900/70 border border-slate-800"><div class="text-slate-400">Block Explorer</div><div class="text-slate-200 mt-0.5 break-all">https://arbiscan.io</div></div>
+        </div>
+        <div class="text-[11px] text-slate-400 pt-2 border-t border-slate-800">
+          More Arbitrum One Tools: <a href="/revoke/arbitrum-revoke-usdt-allowance.html" class="text-emerald-400 hover:underline">Revoke USDT Approvals</a> · <a href="/gas-refuel/bridge-gas-to-arbitrum.html" class="text-emerald-400 hover:underline">Refuel Arbitrum One Gas</a> · <a href="/multisender/arbitrum-bulk-send-usdc.html" class="text-emerald-400 hover:underline">Bulk Send USDC</a> · <a href="/multisender/arbitrum-bulk-send-usdt.html" class="text-emerald-400 hover:underline">Bulk Send USDT</a> · <a href="/multisender/arbitrum-bulk-send-eth.html" class="text-emerald-400 hover:underline">Bulk Send ETH</a> · <a href="/multisender/arbitrum-bulk-send-arb.html" class="text-emerald-400 hover:underline">Bulk Send ARB</a> · <a href="/multisender/arbitrum-bulk-send-wbtc.html" class="text-emerald-400 hover:underline">Bulk Send WBTC</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/80 bg-slate-950 py-5 px-4 text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto space-y-2">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+        <div class="font-medium text-slate-300">VaultZero — Non-Custodial Web3 Utility Suite (Never requests private keys or holds pooled user funds)</div>
+        <div class="mono text-[11px] text-slate-500">Public EVM RPCs · LI.FI Routing API · Open-Source Disperse Contract</div>
+      </div>
+      <p class="text-[11px] text-slate-500 leading-relaxed">
+        <strong>Terms &amp; Disclaimer:</strong> VaultZero is a non-custodial client-side interface provided "as-is" without warranty. All swaps, allowance revocations, and batch transfers are signed directly in your own Web3 wallet. Protocol and integrator fees (0.25% LI.FI swap fee where applicable; 0.0003 ETH batch disperse fee) are displayed before signing. Hardware wallet links are affiliate links; we may earn a commission at no extra cost to you. Nothing on this site constitutes financial or legal advice.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    const DEFAULT_CONFIG = {
+      site_url: 'https://vaultzero.pages.dev',
+      fee_collector_address: '0x71C89A4B2E1D5F09C82734A91B6E22D8A9104F9A',
+      swap_fee_bps: 25,
+      lifi_integrator: 'vaultzero',
+      multisend_fee_eth: '0.0003',
+      ledger_affiliate_id: 'VAULTZERO_AFFILIATE',
+      disperse_contracts: {}
+    };
+
+    const OWNER_CONFIG = Object.assign({}, DEFAULT_CONFIG, window.__VZ_CONFIG__ || {});
+
+    const CHAINS_META = {
+      1: { key: 'ethereum_mainnet', name: 'Ethereum Mainnet', hex: '0x1', rpc: 'https://eth.llamarpc.com', explorer: 'https://etherscan.io', native: 'ETH', usdc: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', usdt: '0xdAC17F958D2ee523a2206206994597C13D831ec7' },
+      8453: { key: 'base_mainnet', name: 'Base Mainnet', hex: '0x2105', rpc: 'https://mainnet.base.org', explorer: 'https://basescan.org', native: 'ETH', usdc: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', usdt: '0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2' },
+      42161: { key: 'arbitrum_one', name: 'Arbitrum One', hex: '0xa4b1', rpc: 'https://arb1.arbitrum.io/rpc', explorer: 'https://arbiscan.io', native: 'ETH', usdc: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831', usdt: '0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9' },
+      10: { key: 'optimism_mainnet', name: 'Optimism Mainnet', hex: '0xa', rpc: 'https://mainnet.optimism.io', explorer: 'https://optimistic.etherscan.io', native: 'ETH', usdc: '0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85', usdt: '0x94b008aA00579c1307B0EF2c499aD98a8ce58e58' },
+      137: { key: 'polygon_pos', name: 'Polygon PoS', hex: '0x89', rpc: 'https://polygon-rpc.com', explorer: 'https://polygonscan.com', native: 'POL', usdc: '0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359', usdt: '0xc2132D05D31c914a87C6611C10748AEb04B58e8F' },
+      11155111: { key: 'ethereum_sepolia', name: 'Ethereum Sepolia', hex: '0xaa36a7', rpc: 'https://ethereum-sepolia-rpc.publicnode.com', explorer: 'https://sepolia.etherscan.io', native: 'ETH', usdc: '0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238', usdt: '' }
+    };
+
+    const KNOWN_SPENDERS = [
+      { name: 'Uniswap Permit2', addr: '0x000000000022D473030F116dDEE9F6B43aC78BA3' },
+      { name: 'LI.FI Diamond Router', addr: '0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE' },
+      { name: '0x Exchange Proxy', addr: '0xDef1C0ded9bec7F1a1670819833240f027b25EfF' }
+    ];
+
+    const DEFAULT_FAUCETS = [
+      { id: 'alchemy-sepolia', name: 'Alchemy Ethereum Sepolia Faucet', chain_name: 'Ethereum Sepolia', chain_id: 11155111, hex_chain_id: '0xaa36a7', drip_amount: '0.10 Sepolia ETH', cooldown_hours: 24, min_mainnet_eth: 0.001, rpc_url: 'https://ethereum-sepolia-rpc.publicnode.com', explorer_url: 'https://sepolia.etherscan.io', faucet_url: 'https://www.alchemy.com/faucets/ethereum-sepolia' },
+      { id: 'alchemy-base-sepolia', name: 'Alchemy Base Sepolia L2 Faucet', chain_name: 'Base Sepolia', chain_id: 84532, hex_chain_id: '0x14a34', drip_amount: '0.10 Base Sepolia ETH', cooldown_hours: 24, min_mainnet_eth: 0.001, rpc_url: 'https://sepolia.base.org', explorer_url: 'https://sepolia.basescan.org', faucet_url: 'https://www.alchemy.com/faucets/base-sepolia' },
+      { id: 'alchemy-arbitrum-sepolia', name: 'Alchemy Arbitrum Sepolia L2 Faucet', chain_name: 'Arbitrum Sepolia', chain_id: 421614, hex_chain_id: '0x66eee', drip_amount: '0.10 Arbitrum Sepolia ETH', cooldown_hours: 24, min_mainnet_eth: 0.001, rpc_url: 'https://sepolia-rollup.arbitrum.io/rpc', explorer_url: 'https://sepolia.arbiscan.io', faucet_url: 'https://www.alchemy.com/faucets/arbitrum-sepolia' },
+      { id: 'pk910-sepolia-pow', name: 'pk910 Proof-of-Work Sepolia Faucet', chain_name: 'Ethereum Sepolia', chain_id: 11155111, hex_chain_id: '0xaa36a7', drip_amount: 'Up to 0.50 Sepolia ETH', cooldown_hours: 2, min_mainnet_eth: 0.0, rpc_url: 'https://ethereum-sepolia-rpc.publicnode.com', explorer_url: 'https://sepolia.etherscan.io', faucet_url: 'https://sepolia-faucet.pk910.de/' },
+      { id: 'hoodi-validator-faucet', name: 'Hoodi Ethereum Staking Faucet', chain_name: 'Ethereum Hoodi', chain_id: 560048, hex_chain_id: '0x88bb0', drip_amount: '1.00 Hoodi ETH', cooldown_hours: 24, min_mainnet_eth: 0.0, rpc_url: 'https://rpc.hoodi.ethpandaops.io', explorer_url: 'https://hoodi.etherscan.io', faucet_url: 'https://hoodi.ethpandaops.io/' }
+    ];
+
+    const FAUCETS_DATA = ((window.__VZ_DATASET__ && window.__VZ_DATASET__.faucets) || DEFAULT_FAUCETS).map(f => ({
+      id: f.id,
+      name: f.name,
+      chain: `${f.chain_name} (${f.chain_id})`,
+      drip: f.drip_amount,
+      cooldownHours: f.cooldown_hours,
+      minEth: f.min_mainnet_eth,
+      category: f.min_mainnet_eth === 0 ? 'nogate' : (f.chain_id !== 11155111 ? 'l2' : 'all'),
+      url: f.faucet_url,
+      rpcChainId: f.hex_chain_id,
+      rpcName: f.chain_name,
+      rpcUrl: f.rpc_url,
+      explorer: f.explorer_url
+    }));
+
+    const SAMPLE_CSV = [
+      '0x4B20993Bc481177ec7E8f571ceCaE8A9e22C02db,10.00',
+      '0x78731D3Ca6b7E34aC0F824c42a7cC18A495cabaB,10.00',
+      '0x617F2E2fD72FD9D5503197092aC168c91465E7f2,15.50'
+    ].join('\n');
+
+    const APP_STATE = {
+      activeTab: 'multisender',
+      faucetFilter: 'all',
+      connectedAccount: null,
+      walletAddress: null,
+      mainnetEth: null,
+      faucetClaims: {},
+      approvals: [],
+      lastLifiQuote: null,
+      ownerWallet: OWNER_CONFIG.fee_collector_address,
+      ownerBps: Number(OWNER_CONFIG.swap_fee_bps || 25),
+      ledgerRef: OWNER_CONFIG.ledger_affiliate_id || 'VAULTZERO_AFFILIATE'
+    };
+
+    // --- Pure JS ABI & Hex Utilities ---
+    const pad32 = (hexNoPrefix) => hexNoPrefix.toLowerCase().padStart(64, '0');
+    const addrWord = (addr) => pad32(addr.replace(/^0x/, ''));
+    const uintWord = (valBigInt) => pad32(BigInt(valBigInt).toString(16));
+
+    function parseUnits(amountStr, decimals) {
+      const s = String(amountStr || '0').trim();
+      if (!/^\d+(\.\d+)?$/.test(s)) throw new Error('Invalid numeric amount: ' + s);
+      const [whole, frac = ''] = s.split('.');
+      const fracPadded = (frac + '0'.repeat(decimals)).slice(0, decimals);
+      return BigInt(whole + fracPadded);
+    }
+
+    function formatUnits(valBigInt, decimals, maxFrac = 4) {
+      const divisor = 10n ** BigInt(decimals);
+      const whole = valBigInt / divisor;
+      const frac = (valBigInt % divisor).toString().padStart(decimals, '0').slice(0, maxFrac);
+      return `${whole}.${frac}`.replace(/\.?0+$/, '') || '0';
+    }
+
+    function encodeAllowanceCall(owner, spender) {
+      return '0xdd62ed3e' + addrWord(owner) + addrWord(spender);
+    }
+
+    function encodeApproveCall(spender, amountBigInt) {
+      return '0x095ea7b3' + addrWord(spender) + uintWord(amountBigInt);
+    }
+
+    function encodeDisperseETH(recipients, valuesBigInt) {
+      // disperseETH(address[],uint256[]) selector = 0xe63d38dc
+      const n = recipients.length;
+      const offset1 = 64;
+      const offset2 = 64 + 32 + n * 32;
+      let out = '0xe63d38dc' + uintWord(offset1) + uintWord(offset2);
+      out += uintWord(n);
+      recipients.forEach(r => { out += addrWord(r); });
+      out += uintWord(n);
+      valuesBigInt.forEach(v => { out += uintWord(v); });
+      return out;
+    }
+
+    function encodeDisperseToken(tokenAddr, recipients, valuesBigInt) {
+      // disperseToken(address,address[],uint256[]) selector = 0xc73a2d60
+      const n = recipients.length;
+      const offset1 = 96;
+      const offset2 = 96 + 32 + n * 32;
+      let out = '0xc73a2d60' + addrWord(tokenAddr) + uintWord(offset1) + uintWord(offset2);
+      out += uintWord(n);
+      recipients.forEach(r => { out += addrWord(r); });
+      out += uintWord(n);
+      valuesBigInt.forEach(v => { out += uintWord(v); });
+      return out;
+    }
+
+    async function rpcCall(rpcUrl, method, params) {
+      const res = await fetch(rpcUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', method, params, id: 1 })
+      });
+      const json = await res.json();
+      if (json.error) throw new Error(json.error.message || 'RPC Error');
+      return json.result;
+    }
+
+    function safeGetStorage(key) {
+      try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : null; } catch { return null; }
+    }
+    function safeSetStorage(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    function shortAddr(addr) {
+      if (!addr || addr.length < 12) return addr || '0x0000...0000';
+      return addr.slice(0, 6) + '...' + addr.slice(-4);
+    }
+
+    function showToast(title, body, explorerUrl = null) {
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-body').textContent = body;
+      const link = document.getElementById('toast-link');
+      if (explorerUrl) {
+        link.href = explorerUrl;
+        link.classList.remove('hidden');
+      } else {
+        link.classList.add('hidden');
+      }
+      document.getElementById('toast-banner').classList.remove('hidden');
+    }
+
+    function copyTextToClipboard(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copied', label + ' copied to clipboard.')).catch(() => {});
+      }
+    }
+
+    async function ensureWalletChain(chainIdNum) {
+      if (!window.ethereum) throw new Error('No Web3 wallet detected (install MetaMask).');
+      const meta = CHAINS_META[chainIdNum];
+      if (!meta) throw new Error('Unsupported chain ID: ' + chainIdNum);
+      try {
+        await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: meta.hex }] });
+      } catch (err) {
+        if (err && err.code === 4902) {
+          await window.ethereum.request({
+            method: 'wallet_addEthereumChain',
+            params: [{
+              chainId: meta.hex,
+              chainName: meta.name,
+              nativeCurrency: { name: meta.native, symbol: meta.native, decimals: 18 },
+              rpcUrls: [meta.rpc],
+              blockExplorerUrls: [meta.explorer]
+            }]
+          });
+        } else {
+          throw err;
+        }
+      }
+      return meta;
+    }
+
+    function updateOverviewStats() {
+      const ethEl = document.getElementById('stat-eth-balance');
+      const gateEl = document.getElementById('stat-faucet-gate');
+      const warnEl = document.getElementById('faucet-low-eth-warning');
+
+      if (APP_STATE.mainnetEth === null) {
+        ethEl.textContent = '— ETH';
+        gateEl.textContent = 'Paste 0x address or connect MetaMask';
+        gateEl.className = 'text-[11px] text-slate-400 mt-0.5';
+        warnEl.classList.add('hidden');
+        document.getElementById('stat-eligible-faucets').textContent = `${FAUCETS_DATA.filter(f => f.minEth === 0).length} / ${FAUCETS_DATA.length} Open`;
+      } else {
+        ethEl.textContent = APP_STATE.mainnetEth.toFixed(4) + ' ETH';
+        if (APP_STATE.mainnetEth >= 0.001) {
+          gateEl.textContent = 'Passes 0.001 ETH gate';
+          gateEl.className = 'text-[11px] text-emerald-400 mt-0.5';
+          warnEl.classList.add('hidden');
+        } else {
+          gateEl.textContent = 'Below 0.001 ETH gate (PoW/Open only)';
+          gateEl.className = 'text-[11px] text-amber-400 mt-0.5';
+          document.getElementById('warn-eth-val').textContent = APP_STATE.mainnetEth.toFixed(4) + ' ETH';
+          warnEl.classList.remove('hidden');
+        }
+        const eligibleCount = FAUCETS_DATA.filter(f => APP_STATE.mainnetEth >= f.minEth).length;
+        document.getElementById('stat-eligible-faucets').textContent = `${eligibleCount} / ${FAUCETS_DATA.length} Ready`;
+      }
+
+      const activeRisks = APP_STATE.approvals.filter(a => !a.revoked && a.rawAllowance > 0n);
+      document.getElementById('stat-risk-count').textContent = `${activeRisks.length} active`;
+      document.getElementById('nav-risk-count').textContent = String(activeRisks.length);
+
+      const deployedCount = Object.values(OWNER_CONFIG.disperse_contracts || {}).filter(a => a && a !== '0x0000000000000000000000000000000000000000').length;
+      const dispEl = document.getElementById('stat-disperse-status');
+      dispEl.textContent = deployedCount > 0 ? `${deployedCount} Chains Live` : 'Needs Deploy';
+      dispEl.className = deployedCount > 0 ? 'text-sm font-bold mono text-emerald-400 mt-1' : 'text-sm font-bold mono text-amber-400 mt-1';
+    }
+
+    function formatRemainingTime(claimedAtMs, cooldownHours) {
+      const diffSec = Math.floor((claimedAtMs + cooldownHours * 3600 * 1000 - Date.now()) / 1000);
+      if (diffSec <= 0) return null;
+      return `${Math.floor(diffSec / 3600)}h ${Math.floor((diffSec % 3600) / 60)}m ${diffSec % 60}s`;
+    }
+
+    function renderFaucets() {
+      const tbody = document.getElementById('faucet-table-body');
+      tbody.innerHTML = '';
+      document.getElementById('nav-faucet-count').textContent = String(FAUCETS_DATA.length);
+
+      const filtered = FAUCETS_DATA.filter(f => APP_STATE.faucetFilter === 'all' ? true : f.category === APP_STATE.faucetFilter);
+
+      filtered.forEach(f => {
+        const eligible = APP_STATE.mainnetEth === null ? (f.minEth === 0) : (APP_STATE.mainnetEth >= f.minEth);
+        const claimedAt = APP_STATE.faucetClaims[f.id];
+        const remaining = claimedAt ? formatRemainingTime(claimedAt, f.cooldownHours) : null;
+
+        let statusBadge = '';
+        if (remaining) {
+          statusBadge = `<span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700/50 mono text-[11px]">Cooldown: ${remaining}</span>`;
+        } else if (APP_STATE.mainnetEth === null && f.minEth > 0) {
+          statusBadge = `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 text-[11px]">Scan Wallet to Check</span>`;
+        } else if (eligible) {
+          statusBadge = `<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/50 font-medium text-[11px]">Eligible Now</span>`;
+        } else {
+          statusBadge = `<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700/50 text-[11px]">Needs ${f.minEth} ETH</span>`;
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-900/50 transition';
+        tr.innerHTML = `
+          <td class="py-3 pr-3">
+            <div class="font-semibold text-white">${f.name}</div>
+            <div class="text-[11px] text-slate-400">${f.chain}</div>
+          </td>
+          <td class="py-3 px-3 mono text-emerald-300 font-medium">${f.drip}</td>
+          <td class="py-3 px-3 mono text-slate-300">${f.cooldownHours}h reset</td>
+          <td class="py-3 px-3 mono ${f.minEth === 0 ? 'text-emerald-400' : 'text-slate-300'}">${f.minEth === 0 ? '0.00 ETH (Open/PoW)' : f.minEth + ' Mainnet ETH'}</td>
+          <td class="py-3 px-3">${statusBadge}</td>
+          <td class="py-3 pl-3 text-right space-x-1.5 whitespace-nowrap">
+            <button type="button" data-rpc-faucet="${f.id}" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] transition">+ MetaMask RPC</button>
+            <a href="${f.url}" target="_blank" rel="noopener noreferrer" data-claim-faucet="${f.id}" class="inline-block px-3 py-1 rounded ${eligible ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-slate-800 text-slate-300'} font-medium text-[11px] transition">${remaining ? 'Reset Timer' : 'Open Faucet ↗'}</a>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('[data-rpc-faucet]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const f = FAUCETS_DATA.find(x => x.id === btn.getAttribute('data-rpc-faucet'));
+          if (f) addTestnetRpcToWallet(f);
+        });
+      });
+
+      tbody.querySelectorAll('[data-claim-faucet]').forEach(link => {
+        link.addEventListener('click', (e) => {
+          const fid = link.getAttribute('data-claim-faucet');
+          if (APP_STATE.faucetClaims[fid]) {
+            e.preventDefault();
+            delete APP_STATE.faucetClaims[fid];
+          } else {
+            APP_STATE.faucetClaims[fid] = Date.now();
+          }
+          safeSetStorage('vz_faucet_claims', APP_STATE.faucetClaims);
+          renderFaucets();
+        });
+      });
+    }
+
+    async function addTestnetRpcToWallet(faucet) {
+      if (window.ethereum) {
+        try {
+          await window.ethereum.request({
+            method: 'wallet_addEthereumChain',
+            params: [{
+              chainId: faucet.rpcChainId,
+              chainName: faucet.rpcName,
+              nativeCurrency: { name: 'Testnet ETH', symbol: 'ETH', decimals: 18 },
+              rpcUrls: [faucet.rpcUrl],
+              blockExplorerUrls: [faucet.explorer]
+            }]
+          });
+          showToast('Network Added', faucet.rpcName + ' configured in your wallet.');
+          return;
+        } catch {}
+      }
+      copyTextToClipboard(`${faucet.rpcName} | RPC: ${faucet.rpcUrl} | ChainID: ${parseInt(faucet.rpcChainId, 16)}`, faucet.rpcName + ' RPC');
+    }
+
+    function renderApprovals() {
+      const tbody = document.getElementById('approvals-table-body');
+      tbody.innerHTML = '';
+
+      if (APP_STATE.approvals.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">No active allowances loaded yet. Enter a 0x address above and click <strong>Scan Live RPC Allowances</strong>, or check a custom token + spender.</td></tr>`;
+        return;
+      }
+
+      APP_STATE.approvals.forEach(item => {
+        const isUnlimited = item.rawAllowance >= (2n ** 200n);
+        const displayLimit = item.revoked ? '0 (Revoked)' : (isUnlimited ? 'Unlimited (2^256-1)' : item.rawAllowance.toString() + ' raw units');
+        const tr = document.createElement('tr');
+        tr.className = item.revoked ? 'opacity-45 bg-slate-900/30' : 'hover:bg-slate-900/50 transition';
+        tr.innerHTML = `
+          <td class="py-3 pr-3">
+            <div class="font-semibold text-white">${item.tokenSymbol}</div>
+            <div class="text-[11px] text-slate-400">${item.chainName} · <span class="mono">${shortAddr(item.tokenAddr)}</span></div>
+          </td>
+          <td class="py-3 px-3">
+            <div class="text-slate-200 font-medium">${item.spenderName}</div>
+            <div class="text-[11px] mono text-slate-400">${item.spenderAddr}</div>
+          </td>
+          <td class="py-3 px-3 mono ${isUnlimited && !item.revoked ? 'text-rose-400 font-medium' : 'text-emerald-400'}">${displayLimit}</td>
+          <td class="py-3 px-3">${item.revoked ? '<span class="text-emerald-400">Safe</span>' : (isUnlimited ? '<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700/50">Unlimited</span>' : '<span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700/50">Active</span>')}</td>
+          <td class="py-3 pl-3 text-right">
+            <button type="button" data-revoke-single="${item.id}" ${item.revoked ? 'disabled' : ''} class="px-3 py-1 rounded ${item.revoked ? 'bg-slate-800 text-slate-500' : 'bg-rose-600 hover:bg-rose-500 text-white'} text-[11px] font-medium transition">
+              ${item.revoked ? 'Revoked ✓' : 'Revoke approve(0)'}
+            </button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('[data-revoke-single]').forEach(btn => {
+        btn.addEventListener('click', () => executeLiveRevoke(btn.getAttribute('data-revoke-single')));
+      });
+    }
+
+    async function scanLiveAllowances(chainIdNum, customToken = null, customSpender = null) {
+      const targetAddr = (document.getElementById('input-wallet-address').value || APP_STATE.connectedAccount || '').trim();
+      if (!/^0x[a-fA-F0-9]{40}$/.test(targetAddr)) {
+        showToast('Wallet Address Needed', 'Paste a valid 42-character 0x address or connect MetaMask first.');
+        return;
+      }
+      const meta = CHAINS_META[chainIdNum];
+      if (!meta) return;
+
+      const checks = [];
+      if (customToken && customSpender) {
+        checks.push({ tokenSymbol: 'Custom ERC-20', tokenAddr: customToken, spenderName: 'Custom Spender', spenderAddr: customSpender });
+      } else {
+        const tokenPairs = [
+          { sym: 'USDC', addr: meta.usdc },
+          { sym: 'USDT', addr: meta.usdt }
+        ].filter(t => t.addr);
+        tokenPairs.forEach(tok => {
+          KNOWN_SPENDERS.forEach(sp => {
+            checks.push({ tokenSymbol: tok.sym, tokenAddr: tok.addr, spenderName: sp.name, spenderAddr: sp.addr });
+          });
+        });
+      }
+
+      showToast('Scanning RPC...', `Querying ${checks.length} live allowance(s) on ${meta.name}...`);
+      const found = customToken ? [...APP_STATE.approvals] : [];
+
+      for (const c of checks) {
+        try {
+          const resHex = await rpcCall(meta.rpc, 'eth_call', [{ to: c.tokenAddr, data: encodeAllowanceCall(targetAddr, c.spenderAddr) }, 'latest']);
+          const val = BigInt(resHex || '0x0');
+          if (val > 0n || customToken) {
+            found.push({
+              id: `${chainIdNum}-${c.tokenAddr}-${c.spenderAddr}`,
+              chainId: chainIdNum,
+              chainName: meta.name,
+              tokenSymbol: c.tokenSymbol,
+              tokenAddr: c.tokenAddr,
+              spenderName: c.spenderName,
+              spenderAddr: c.spenderAddr,
+              rawAllowance: val,
+              revoked: val === 0n
+            });
+          }
+        } catch {}
+      }
+
+      APP_STATE.approvals = found;
+      renderApprovals();
+      updateOverviewStats();
+      showToast('Allowance Scan Complete', `Checked ${meta.name}. Found ${found.filter(a => !a.revoked).length} active allowance(s).`);
+    }
+
+    async function executeLiveRevoke(itemId) {
+      const item = APP_STATE.approvals.find(a => a.id === itemId);
+      if (!item || item.revoked) return;
+      if (!window.ethereum || !APP_STATE.connectedAccount) {
+        await connectMetaMask();
+        if (!APP_STATE.connectedAccount) {
+          showToast('Wallet Required', 'Connect MetaMask to sign a real on-chain approve(0) transaction.');
+          return;
+        }
+      }
+      try {
+        const meta = await ensureWalletChain(item.chainId);
+        const txHash = await window.ethereum.request({
+          method: 'eth_sendTransaction',
+          params: [{
+            from: APP_STATE.connectedAccount,
+            to: item.tokenAddr,
+            data: encodeApproveCall(item.spenderAddr, 0n)
+          }]
+        });
+        item.revoked = true;
+        item.rawAllowance = 0n;
+        renderApprovals();
+        updateOverviewStats();
+        showToast('Revoke Tx Submitted', `Submitted approve(0) for ${item.tokenSymbol} on ${meta.name}.`, `${meta.explorer}/tx/${txHash}`);
+      } catch (err) {
+        showToast('Revoke Cancelled / Failed', err.message || 'Transaction rejected in wallet.');
+      }
+    }
+
+    async function fetchLifiQuote() {
+      const fromChain = Number(document.getElementById('sweep-from-chain').value);
+      const fromTokenType = document.getElementById('sweep-from-token').value;
+      const amountStr = document.getElementById('sweep-amount').value;
+      const [toChainStr, toTokenAddr] = document.getElementById('select-sweep-target').value.split(':');
+      const toChain = Number(toChainStr);
+      const meta = CHAINS_META[fromChain];
+      const fromAddress = APP_STATE.connectedAccount || document.getElementById('input-wallet-address').value.trim();
+
+      if (!/^0x[a-fA-F0-9]{40}$/.test(fromAddress)) {
+        showToast('Valid Wallet Required', 'Enter a 0x wallet address or connect MetaMask before quoting.');
+        return;
+      }
+
+      let fromToken = '0x0000000000000000000000000000000000000000';
+      let decimals = 18;
+      if (fromTokenType === 'USDC') { fromToken = meta.usdc; decimals = 6; }
+      if (fromTokenType === 'USDT') { fromToken = meta.usdt; decimals = 6; }
+      if (!fromToken) {
+        showToast('Token Unavailable', `${fromTokenType} is not mapped on ${meta.name}.`);
+        return;
+      }
+
+      let fromAmount;
+      try { fromAmount = parseUnits(amountStr, decimals).toString(); } catch (e) { showToast('Invalid Amount', e.message); return; }
+
+      const feeDecimal = (APP_STATE.ownerBps / 10000).toFixed(4);
+      const params = new URLSearchParams({
+        fromChain: String(fromChain),
+        toChain: String(toChain),
+        fromToken,
+        toToken: toTokenAddr,
+        fromAmount,
+        fromAddress,
+        integrator: OWNER_CONFIG.lifi_integrator || 'vaultzero',
+        fee: feeDecimal
+      });
+
+      document.getElementById('quote-provider').textContent = 'Fetching live route...';
+      try {
+        const res = await fetch(`https://li.quest/v1/quote?${params.toString()}`);
+        const quote = await res.json();
+        if (!res.ok || !quote.transactionRequest) {
+          throw new Error(quote.message || 'No live route returned for this pair/amount.');
+        }
+        APP_STATE.lastLifiQuote = quote;
+        const toDec = quote.action?.toToken?.decimals ?? 18;
+        const toSym = quote.action?.toToken?.symbol ?? '';
+        const estOut = formatUnits(BigInt(quote.estimate?.toAmount || '0'), toDec, 5);
+        const gasUsd = (quote.estimate?.gasCosts || []).reduce((s, g) => s + Number(g.amountUSD || 0), 0);
+
+        document.getElementById('quote-provider').textContent = quote.toolDetails?.name || quote.tool || 'LI.FI';
+        document.getElementById('quote-net-output').textContent = `${estOut} ${toSym}`;
+        document.getElementById('quote-gas-usd').textContent = `~$${gasUsd.toFixed(3)}`;
+        showToast('Live Quote Ready', `Best route via ${quote.toolDetails?.name || 'LI.FI'}: ~${estOut} ${toSym}`);
+      } catch (err) {
+        APP_STATE.lastLifiQuote = null;
+        document.getElementById('quote-provider').textContent = 'Quote error';
+        document.getElementById('quote-net-output').textContent = '—';
+        showToast('LI.FI Quote Failed', err.message);
+      }
+    }
+
+    async function executeLifiSwap() {
+      if (!APP_STATE.lastLifiQuote) {
+        await fetchLifiQuote();
+        if (!APP_STATE.lastLifiQuote) return;
+      }
+      if (!window.ethereum || !APP_STATE.connectedAccount) {
+        await connectMetaMask();
+        if (!APP_STATE.connectedAccount) {
+          showToast('Wallet Required', 'Connect MetaMask to sign this live swap/bridge transaction.');
+          return;
+        }
+      }
+      const quote = APP_STATE.lastLifiQuote;
+      const fromChain = Number(quote.action.fromChainId);
+      const fromToken = quote.action.fromToken.address;
+      const fromAmount = BigInt(quote.action.fromAmount);
+      const approvalAddr = quote.estimate?.approvalAddress;
+
+      try {
+        const meta = await ensureWalletChain(fromChain);
+        if (fromToken !== '0x0000000000000000000000000000000000000000' && approvalAddr) {
+          const allowHex = await rpcCall(meta.rpc, 'eth_call', [{ to: fromToken, data: encodeAllowanceCall(APP_STATE.connectedAccount, approvalAddr) }, 'latest']);
+          if (BigInt(allowHex || '0x0') < fromAmount) {
+            showToast('Approval Required', `Approve ${quote.action.fromToken.symbol} spending for router in MetaMask...`);
+            await window.ethereum.request({
+              method: 'eth_sendTransaction',
+              params: [{ from: APP_STATE.connectedAccount, to: fromToken, data: encodeApproveCall(approvalAddr, fromAmount) }]
+            });
+          }
+        }
+        const txReq = quote.transactionRequest;
+        const txHash = await window.ethereum.request({
+          method: 'eth_sendTransaction',
+          params: [{
+            from: APP_STATE.connectedAccount,
+            to: txReq.to,
+            data: txReq.data,
+            value: txReq.value || '0x0'
+          }]
+        });
+        showToast('Swap / Refuel Submitted', `Live transaction broadcast on ${meta.name}.`, `${meta.explorer}/tx/${txHash}`);
+      } catch (err) {
+        showToast('Swap Cancelled / Failed', err.message || 'Transaction rejected.');
+      }
+    }
+
+    function getSelectedMultisendMeta() {
+      const chainKey = document.getElementById('select-multisend-chain').value;
+      const chainEntry = Object.values(CHAINS_META).find(c => c.key === chainKey) || CHAINS_META[8453];
+      const contractAddr = (OWNER_CONFIG.disperse_contracts || {})[chainKey] || '0x0000000000000000000000000000000000000000';
+      const isDeployed = contractAddr && contractAddr !== '0x0000000000000000000000000000000000000000';
+      document.getElementById('multi-contract-addr').textContent = shortAddr(contractAddr);
+      document.getElementById('multisender-contract-warning').classList.toggle('hidden', isDeployed);
+      return { chainKey, chainEntry, contractAddr, isDeployed };
+    }
+
+    function parseMultisendCsv() {
+      const raw = document.getElementById('textarea-multisend-csv').value || '';
+      const tokenMode = document.getElementById('select-multisend-token').value;
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+      const valid = [];
+      let total = 0;
+
+      lines.forEach(line => {
+        const parts = line.split(/[,\s;\t]+/);
+        if (parts.length >= 2 && /^0x[a-fA-F0-9]{40}$/.test(parts[0])) {
+          const amt = parseFloat(parts[1]);
+          if (!isNaN(amt) && amt > 0) {
+            valid.push({ address: parts[0], amountStr: parts[1], amount: amt });
+            total += amt;
+          }
+        }
+      });
+
+      document.getElementById('multi-count').textContent = valid.length + ' wallets';
+      document.getElementById('multi-total-amount').textContent = total.toFixed(4) + ' ' + tokenMode;
+      document.getElementById('multi-sigs-saved').textContent = `1 atomic tx instead of ${Math.max(1, valid.length)} txs`;
+      getSelectedMultisendMeta();
+      return { valid, total, tokenMode };
+    }
+
+    async function executeLiveMultisend() {
+      const { valid, tokenMode } = parseMultisendCsv();
+      if (valid.length === 0) {
+        showToast('Invalid CSV', 'Add valid 42-char 0xaddress,amount lines.');
+        return;
+      }
+      const { chainEntry, contractAddr, isDeployed } = getSelectedMultisendMeta();
+      if (!isDeployed) {
+        showToast('Deploy Contract First', `VaultZeroDisperse.sol is not yet deployed on ${chainEntry.name}. Copy the contract from Tab 5, deploy in Remix, and update config/owner.json.`);
+        return;
+      }
+      if (!window.ethereum || !APP_STATE.connectedAccount) {
+        await connectMetaMask();
+        if (!APP_STATE.connectedAccount) {
+          showToast('Wallet Required', 'Connect MetaMask to execute an atomic batch.');
+          return;
+        }
+      }
+
+      const decimals = parseInt(document.getElementById('input-multisend-decimals').value, 10) || 18;
+      const feeWei = parseUnits(OWNER_CONFIG.multisend_fee_eth || '0.0003', 18);
+      const recipients = valid.map(v => v.address);
+      const values = valid.map(v => parseUnits(v.amountStr, decimals));
+      const totalUnits = values.reduce((a, b) => a + b, 0n);
+
+      try {
+        const chainId = Number(Object.keys(CHAINS_META).find(k => CHAINS_META[k].key === chainEntry.key));
+        await ensureWalletChain(chainId);
+
+        let calldata = '';
+        let txValueWei = feeWei;
+
+        if (tokenMode === 'NATIVE') {
+          calldata = encodeDisperseETH(recipients, values);
+          txValueWei = feeWei + totalUnits;
+        } else {
+          let tokenAddr = tokenMode === 'USDC' ? chainEntry.usdc : (tokenMode === 'USDT' ? chainEntry.usdt : document.getElementById('input-multisend-custom-token').value.trim());
+          if (!/^0x[a-fA-F0-9]{40}$/.test(tokenAddr || '')) {
+            throw new Error('Invalid ERC-20 token address for ' + chainEntry.name);
+          }
+          const allowHex = await rpcCall(chainEntry.rpc, 'eth_call', [{ to: tokenAddr, data: encodeAllowanceCall(APP_STATE.connectedAccount, contractAddr) }, 'latest']);
+          if (BigInt(allowHex || '0x0') < totalUnits) {
+            showToast('Token Approval Needed', `Confirm ERC-20 approve() for ${contractAddr.slice(0, 8)}... in MetaMask.`);
+            await window.ethereum.request({
+              method: 'eth_sendTransaction',
+              params: [{ from: APP_STATE.connectedAccount, to: tokenAddr, data: encodeApproveCall(contractAddr, totalUnits) }]
+            });
+          }
+          calldata = encodeDisperseToken(tokenAddr, recipients, values);
+        }
+
+        const txHash = await window.ethereum.request({
+          method: 'eth_sendTransaction',
+          params: [{
+            from: APP_STATE.connectedAccount,
+            to: contractAddr,
+            value: '0x' + txValueWei.toString(16),
+            data: calldata
+          }]
+        });
+        const receiptUrl = `${chainEntry.explorer}/tx/${txHash}`;
+        document.getElementById('input-viral-url').value = receiptUrl;
+        showToast('Atomic Batch Broadcast', `Sent batch to ${valid.length} wallets on ${chainEntry.name}.`, receiptUrl);
+      } catch (err) {
+        showToast('Batch Cancelled / Failed', err.message || 'Transaction rejected.');
+      }
+    }
+
+    async function refreshL1Gas() {
+      try {
+        const gasHex = await rpcCall('https://eth.llamarpc.com', 'eth_gasPrice', []);
+        const gwei = Number(BigInt(gasHex)) / 1e9;
+        document.getElementById('top-l1-gas').textContent = gwei.toFixed(2) + ' gwei';
+      } catch {
+        document.getElementById('top-l1-gas').textContent = 'RPC Ready';
+      }
+    }
+
+    async function scanWalletRpc(address) {
+      const cleaned = (address || '').trim();
+      if (!/^0x[a-fA-F0-9]{40}$/.test(cleaned)) {
+        showToast('Invalid EVM Address', 'Enter a valid 42-character 0x Ethereum/EVM address.');
+        return;
+      }
+      APP_STATE.walletAddress = cleaned;
+      try {
+        let balHex;
+        try {
+          balHex = await rpcCall('https://eth.llamarpc.com', 'eth_getBalance', [cleaned, 'latest']);
+        } catch {
+          balHex = await rpcCall('https://ethereum-rpc.publicnode.com', 'eth_getBalance', [cleaned, 'latest']);
+        }
+        APP_STATE.mainnetEth = Number(BigInt(balHex)) / 1e18;
+        updateOverviewStats();
+        renderFaucets();
+        showToast('Live Mainnet RPC Checked', `${shortAddr(cleaned)}: ${APP_STATE.mainnetEth.toFixed(4)} Mainnet ETH`);
+      } catch (err) {
+        showToast('RPC Lookup Error', 'Could not reach public Ethereum RPC: ' + err.message);
+      }
+    }
+
+    async function connectMetaMask() {
+      if (!window.ethereum) {
+        showToast('No Injected Wallet', 'Install MetaMask or Rabby to sign transactions. Read-only RPC scanning still works.');
+        return;
+      }
+      try {
+        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+        if (accounts && accounts[0]) {
+          APP_STATE.connectedAccount = accounts[0];
+          document.getElementById('input-wallet-address').value = accounts[0];
+          document.getElementById('connect-btn-label').textContent = shortAddr(accounts[0]);
+          document.getElementById('btn-connect-mobile').textContent = shortAddr(accounts[0]);
+          const modeEl = document.getElementById('top-wallet-mode');
+          modeEl.textContent = 'Connected: ' + shortAddr(accounts[0]);
+          modeEl.className = 'bg-emerald-950/80 border border-emerald-700/60 text-emerald-300 px-2.5 py-0.5 rounded-full mono font-medium';
+          await scanWalletRpc(accounts[0]);
+        }
+      } catch {
+        showToast('Connection Cancelled', 'Continuing in read-only RPC mode.');
+      }
+    }
+
+    function switchTab(tabId) {
+      APP_STATE.activeTab = tabId;
+      ['faucets', 'approvals', 'sweeper', 'multisender', 'admin'].forEach(id => {
+        const el = document.getElementById('view-' + id);
+        if (el) el.classList.toggle('hidden', id !== tabId);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('tab-active', btn.getAttribute('data-tab') === tabId);
+      });
+    }
+
+    function applyConfigToUI() {
+      document.getElementById('top-collector-badge').textContent = shortAddr(APP_STATE.ownerWallet);
+      document.getElementById('quote-recipient-addr').textContent = shortAddr(APP_STATE.ownerWallet);
+      document.getElementById('top-bps-label').textContent = `${(APP_STATE.ownerBps / 100).toFixed(2)}% (${APP_STATE.ownerBps} bps)`;
+      document.getElementById('quote-bps-rate').textContent = `${(APP_STATE.ownerBps / 100).toFixed(2)}%`;
+      document.getElementById('quote-integrator-name').textContent = OWNER_CONFIG.lifi_integrator || 'vaultzero';
+      document.getElementById('multi-fee-label').textContent = (OWNER_CONFIG.multisend_fee_eth || '0.0003') + ' ETH';
+      document.getElementById('multi-protocol-fee').textContent = (OWNER_CONFIG.multisend_fee_eth || '0.0003') + ' ETH';
+      document.getElementById('link-ledger-affiliate').href = `https://shop.ledger.com/?r=${encodeURIComponent(APP_STATE.ledgerRef)}`;
+      document.getElementById('input-owner-wallet').value = APP_STATE.ownerWallet;
+      document.getElementById('input-owner-bps').value = APP_STATE.ownerBps;
+      document.getElementById('input-ledger-ref').value = APP_STATE.ledgerRef;
+    }
+
+    function initApp() {
+      const savedClaims = safeGetStorage('vz_faucet_claims');
+      if (savedClaims) APP_STATE.faucetClaims = savedClaims;
+
+      document.getElementById('textarea-multisend-csv').value = SAMPLE_CSV;
+      applyConfigToUI();
+      refreshL1Gas();
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      document.querySelectorAll('.faucet-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          APP_STATE.faucetFilter = btn.getAttribute('data-faucet-filter');
+          document.querySelectorAll('.faucet-filter-btn').forEach(b => {
+            b.className = 'faucet-filter-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium';
+          });
+          btn.className = 'faucet-filter-btn px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-medium';
+          renderFaucets();
+        });
+      });
+
+      document.getElementById('btn-scan-address').addEventListener('click', () => scanWalletRpc(document.getElementById('input-wallet-address').value));
+      document.getElementById('btn-connect-desktop').addEventListener('click', connectMetaMask);
+      document.getElementById('btn-connect-mobile').addEventListener('click', connectMetaMask);
+      document.getElementById('btn-jump-gas-refuel').addEventListener('click', () => switchTab('sweeper'));
+
+      document.getElementById('btn-scan-allowances').addEventListener('click', () => {
+        scanLiveAllowances(Number(document.getElementById('select-approval-chain').value));
+      });
+      document.getElementById('btn-check-custom-allowance').addEventListener('click', () => {
+        const tok = document.getElementById('input-custom-token').value.trim();
+        const sp = document.getElementById('input-custom-spender').value.trim();
+        if (!/^0x[a-fA-F0-9]{40}$/.test(tok) || !/^0x[a-fA-F0-9]{40}$/.test(sp)) {
+          showToast('Invalid Address', 'Provide valid 42-char 0x token and spender addresses.');
+          return;
+        }
+        scanLiveAllowances(Number(document.getElementById('select-approval-chain').value), tok, sp);
+      });
+
+      document.getElementById('btn-fetch-quote').addEventListener('click', fetchLifiQuote);
+      document.getElementById('btn-execute-sweep').addEventListener('click', executeLifiSwap);
+
+      document.getElementById('btn-load-sample-csv').addEventListener('click', () => {
+        document.getElementById('textarea-multisend-csv').value = SAMPLE_CSV;
+        parseMultisendCsv();
+      });
+      document.getElementById('textarea-multisend-csv').addEventListener('input', parseMultisendCsv);
+      document.getElementById('select-multisend-chain').addEventListener('change', parseMultisendCsv);
+      document.getElementById('select-multisend-token').addEventListener('change', (e) => {
+        const val = e.target.value;
+        document.getElementById('custom-multisend-token-wrap').classList.toggle('hidden', val !== 'CUSTOM');
+        document.getElementById('input-multisend-decimals').value = (val === 'USDC' || val === 'USDT') ? '6' : '18';
+        parseMultisendCsv();
+      });
+      document.getElementById('btn-execute-multisend').addEventListener('click', executeLiveMultisend);
+      document.getElementById('btn-copy-receipt').addEventListener('click', () => {
+        const val = document.getElementById('input-viral-url').value;
+        if (val) copyTextToClipboard(val, 'Explorer Transaction URL');
+      });
+
+      document.getElementById('btn-save-owner-config').addEventListener('click', () => {
+        APP_STATE.ownerWallet = document.getElementById('input-owner-wallet').value.trim() || APP_STATE.ownerWallet;
+        APP_STATE.ownerBps = Math.max(5, Math.min(100, parseInt(document.getElementById('input-owner-bps').value, 10) || 25));
+        APP_STATE.ledgerRef = document.getElementById('input-ledger-ref').value.trim() || 'VAULTZERO_AFFILIATE';
+        applyConfigToUI();
+        const snippet = JSON.stringify({
+          fee_collector_address: APP_STATE.ownerWallet,
+          swap_fee_bps: APP_STATE.ownerBps,
+          ledger_affiliate_id: APP_STATE.ledgerRef
+        }, null, 2);
+        copyTextToClipboard(snippet, 'owner.json config snippet');
+      });
+
+      document.getElementById('btn-copy-solidity').addEventListener('click', () => {
+        copyTextToClipboard(document.getElementById('code-solidity').textContent, 'VaultZeroDisperse.sol');
+      });
+      document.getElementById('btn-close-toast').addEventListener('click', () => {
+        document.getElementById('toast-banner').classList.add('hidden');
+      });
+
+      updateOverviewStats();
+      renderFaucets();
+      renderApprovals();
+      parseMultisendCsv();
+
+      setInterval(() => {
+        if (APP_STATE.activeTab === 'faucets' && Object.keys(APP_STATE.faucetClaims).length > 0) renderFaucets();
+      }, 1000);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => { initApp(); switchTab('multisender'); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "project_name": "VaultZero",
+  "site_url": "https://vaultzero-83y.pages.dev",
+  "fee_collector_address": "0x71C89A4B2E1D5F09C82734A91B6E22D8A9104F9A",
+  "swap_fee_bps": 25,
+  "lifi_integrator": "vaultzero",
+  "multisend_fee_eth": "0.0003",
+  "multisend_fee_usd": 0.90,
+  "ledger_affiliate_id": "VAULTZERO_AFFILIATE",
+  "disperse_contracts": {
+    "base_mainnet": "0x0000000000000000000000000000000000000000",
+    "arbitrum_one": "0x0000000000000000000000000000000000000000",
+    "optimism_mainnet": "0x0000000000000000000000000000000000000000",
+    "polygon_pos": "0x0000000000000000000000000000000000000000",
+    "ethereum_mainnet": "0x0000000000000000000000000000000000000000",
+    "bnb_chain": "0x0000000000000000000000000000000000000000",
+    "scroll_mainnet": "0x0000000000000000000000000000000000000000",
+    "linea_mainnet": "0x0000000000000000000000000000000000000000",
+    "zksync_era": "0x0000000000000000000000000000000000000000",
+    "unichain_mainnet": "0x0000000000000000000000000000000000000000",
+    "mantle_mainnet": "0x0000000000000000000000000000000000000000",
+    "ethereum_sepolia": "0x0000000000000000000000000000000000000000"
+  }
+}

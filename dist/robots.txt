@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vaultzero-83y.pages.dev/sitemap.xml
