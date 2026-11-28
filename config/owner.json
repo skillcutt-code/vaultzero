@@ -1,6 +1,6 @@
 {
   "project_name": "VaultZero",
-  "site_url": "https://vaultzero-83y.pages.dev",
+  "site_url": "https://vaultzero-dfy.pages.dev",
   "fee_collector_address": "0x71C89A4B2E1D5F09C82734A91B6E22D8A9104F9A",
   "swap_fee_bps": 25,
   "lifi_integrator": "vaultzero",
