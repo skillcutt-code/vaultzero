@@ -6,7 +6,7 @@
   "lifi_integrator": "vaultzero",
   "multisend_fee_eth": "0.0003",
   "multisend_fee_usd": 0.90,
-  "ledger_affiliate_id": "VAULTZERO_AFFILIATE",
+  "ledger_affiliate_id": "da18962eb71f",
   "disperse_contracts": {
     "base_mainnet": "0x0000000000000000000000000000000000000000",
     "arbitrum_one": "0x0000000000000000000000000000000000000000",
